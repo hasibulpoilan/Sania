@@ -161,7 +161,7 @@ export default function LittleThingsExperience({
                           src={photo.src}
                           alt={photo.alt}
                           fill
-                          loading="lazy"
+                          loading="eager"
                           sizes="(max-width: 640px) 30vw, 150px"
                           onError={() => markImageFailed(photo.src)}
                           className="object-cover object-top"

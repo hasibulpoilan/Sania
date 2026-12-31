@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Film, Home } from "lucide-react";
+import { NEW_YEAR_CONTENT } from "@/config/newYearContent";
 import MidnightAtmosphere from "@/components/new-year/MidnightAtmosphere";
 import MusicToggle from "@/components/new-year/MusicToggle";
 import { useBackgroundMusic } from "@/components/new-year/useBackgroundMusic";
@@ -29,11 +30,45 @@ export default function NewYearPage() {
   const [screen, setScreen] = useState(0);
   const [littleThingsSlide, setLittleThingsSlide] = useState(0);
   const [returnToCelebration, setReturnToCelebration] = useState(false);
+  const videoPrefetchedRef = useRef(false);
 
   const isVideoSection = screen === 6;
   const { audioRef, isPlaying, toggleMusic, musicUrl } = useBackgroundMusic({
     pausedByVideo: isVideoSection,
   });
+
+  // Stage background preloading so every photo opens instantly across chapters
+  useEffect(() => {
+    const heroImg = new window.Image();
+    heroImg.decoding = "async";
+    heroImg.src = NEW_YEAR_CONTENT.assets.heroPortrait;
+
+    const timer = window.setTimeout(() => {
+      const urls = new Set<string>([
+        NEW_YEAR_CONTENT.assets.funnyFinalePhoto,
+        ...NEW_YEAR_CONTENT.littleThings.slideMoments.galleryPhotos.map((p) => p.src),
+        ...NEW_YEAR_CONTENT.assets.collagePhotos.map((p) => p.src),
+      ]);
+      urls.forEach((src) => {
+        if (src === NEW_YEAR_CONTENT.assets.heroPortrait) return;
+        const img = new window.Image();
+        img.decoding = "async";
+        img.src = src;
+      });
+    }, 450);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Warm the compressed +faststart finale video quietly once the visitor reaches Screen 3+
+  useEffect(() => {
+    if (screen < 2 || videoPrefetchedRef.current) return;
+    videoPrefetchedRef.current = true;
+    const controller = new AbortController();
+    void fetch(NEW_YEAR_CONTENT.assets.finaleVideo, {
+      signal: controller.signal,
+    }).catch(() => {});
+  }, [screen]);
 
   const goToScreen = (next: number) => {
     if (next !== 5) {

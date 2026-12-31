@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Home } from "lucide-react";
+import { SURPRISE_CONFIG } from "@/config/surprise";
 import WelcomeSection from "@/components/WelcomeSection";
 import MilestoneSection from "@/components/MilestoneSection";
 import PhotoSection from "@/components/PhotoSection";
@@ -29,6 +30,17 @@ export default function OneMonthExperience() {
   const [currentSection, setCurrentSection] = useState(0);
 
   const totalSections = 8;
+
+  // Quietly warm photo and bouquet assets on Welcome screen for instant transitions
+  useEffect(() => {
+    [SURPRISE_CONFIG.photoUrl, SURPRISE_CONFIG.rosesUrl]
+      .filter(Boolean)
+      .forEach((src) => {
+        const img = new window.Image();
+        img.decoding = "async";
+        img.src = src;
+      });
+  }, []);
 
   const goToNext = () => {
     setCurrentSection((prev) => Math.min(prev + 1, totalSections - 1));
