@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "A Little Surprise for Sania 🌸",
-  description: "A special digital gift celebrating one month of knowing each other.",
+  description: "A special digital gift celebrating our moments together.",
 };
 
 export const viewport: Viewport = {
@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen bg-[#FFF7FC] text-gray-800 antialiased selection:bg-[#F06292]/20 selection:text-[#6D28D9]">
+      <body className="min-h-screen bg-[#200B29] text-[#FFF0E5] antialiased selection:bg-[#FF378F]/35 selection:text-[#FFF0E5]">
         {children}
       </body>
     </html>

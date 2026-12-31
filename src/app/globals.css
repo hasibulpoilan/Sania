@@ -2,18 +2,24 @@
 @import "tailwindcss";
 
 :root {
-  --color-soft-pink: #FFD6E7;
-  --color-blush-pink: #FFB6D0;
-  --color-lavender: #DCCBFF;
-  --color-deep-purple: #6636B8;
-  --color-romantic-magenta: #F02D78;
-  --color-soft-white: #FFF9FD;
-  --color-warm-gold: #FFD477;
+  --bg-main: #200B29;
+  --bg-secondary: #300C3D;
+  --bg-deep-plum: #17071F;
+  --bg-card: #32103D;
+  --pink-primary: #FF378F;
+  --pink-soft: #FF83B6;
+  --magenta: #C91D77;
+  --purple-accent: #842AA5;
+  --gold-champagne: #F5DCA6;
+  --text-main: #FFF0E5;
+  --text-secondary: #E8C6E3;
+  --border-pink: #A83C83;
 }
 
 body {
-  background: linear-gradient(180deg, #FFE8F2 0%, #FFF2F8 20%, #F5ECFF 60%, #EFE5FD 100%);
-  color: #37284F;
+  background: linear-gradient(180deg, #200B29 0%, #300C3D 50%, #17071F 100%);
+  background-color: #200B29;
+  color: #FFF0E5;
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -27,39 +33,67 @@ h1, h2, h3, .font-serif {
   font-family: 'Great Vibes', cursive;
 }
 
-/* Glassmorphism Luxury Panels */
+/* Unified Romantic Purple-Plum Glassmorphism Panels */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(50, 16, 61, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 16px 40px -10px rgba(240, 45, 120, 0.15), 0 0 20px rgba(220, 203, 255, 0.35);
+  border: 1px solid rgba(168, 60, 131, 0.72);
+  box-shadow: 0 18px 45px rgba(23, 7, 31, 0.65), 0 0 24px rgba(255, 55, 143, 0.14);
 }
 
 .glass-panel-elevated {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(50, 16, 61, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 2px solid rgba(255, 255, 255, 1);
-  box-shadow: 0 24px 50px -12px rgba(102, 54, 184, 0.2), 0 0 25px rgba(255, 182, 208, 0.4);
+  border: 1.5px solid rgba(168, 60, 131, 0.88);
+  box-shadow: 0 24px 60px rgba(23, 7, 31, 0.78), 0 0 32px rgba(201, 29, 119, 0.22);
+}
+
+/* Unified Primary & Secondary Buttons */
+.btn-romantic-primary {
+  background: linear-gradient(100deg, #FF287F 0%, #D31579 55%, #781276 100%);
+  border: 1px solid rgba(255, 131, 182, 0.78);
+  color: #FFF0E5;
+  box-shadow: 0 0 28px rgba(255, 40, 127, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  transition: all 0.28s ease;
+}
+
+.btn-romantic-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 36px rgba(255, 55, 143, 0.68), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.btn-romantic-secondary {
+  background: rgba(50, 16, 61, 0.76);
+  border: 1px solid #A83C83;
+  color: #FFF0E5;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.25s ease;
+}
+
+.btn-romantic-secondary:hover {
+  border-color: #FF83B6;
+  background: rgba(50, 16, 61, 0.96);
 }
 
 /* Romantic Glow Rings */
 .glow-ring {
-  background: radial-gradient(circle, rgba(255, 212, 119, 0.45) 0%, rgba(240, 45, 120, 0.25) 50%, rgba(102, 54, 184, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 55, 143, 0.38) 0%, rgba(132, 42, 165, 0.28) 50%, rgba(32, 11, 41, 0) 72%);
 }
 
-/* Custom Romantic Scrollbar */
+/* Custom Unified Plum & Pink Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFE8F2;
+  background: #17071F;
 }
 ::-webkit-scrollbar-thumb {
-  background: #FFB6D0;
+  background: #A83C83;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F02D78;
+  background: #FF378F;
 }

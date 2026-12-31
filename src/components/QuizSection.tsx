@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   QuizAnswers,
   initialQuizAnswers,
@@ -69,31 +69,39 @@ const personalRatingQuestions: { key: keyof QuizAnswers["personalRatings"]; text
 ];
 
 export default function QuizSection({ onComplete }: QuizSectionProps) {
+  const prefersReduced = useReducedMotion();
   const [answers, setAnswers] = useState<QuizAnswers>(initialQuizAnswers);
-  const [currentStep, setCurrentStep] = useState(0); 
+  const [currentStep, setCurrentStep] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const draft = loadQuizDraft();
-    if (draft) {
-      setAnswers((prev) => ({
-        ...prev,
-        ...draft,
-        personality: {
-          ...prev.personality,
-          ...(draft.personality || {}),
-        },
-        memories: {
-          ...prev.memories,
-          ...(draft.memories || {}),
-        },
-        personalRatings: {
-          ...prev.personalRatings,
-          ...(draft.personalRatings || {}),
-        },
-      }));
-    }
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const draft = loadQuizDraft();
+      if (draft) {
+        setAnswers((prev) => ({
+          ...prev,
+          ...draft,
+          personality: {
+            ...prev.personality,
+            ...(draft.personality || {}),
+          },
+          memories: {
+            ...prev.memories,
+            ...(draft.memories || {}),
+          },
+          personalRatings: {
+            ...prev.personalRatings,
+            ...(draft.personalRatings || {}),
+          },
+        }));
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const updateAnswers = (newAnswers: QuizAnswers) => {
@@ -168,7 +176,8 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
       particleCount: 80,
       spread: 90,
       origin: { y: 0.5 },
-      colors: ["#F02D78", "#FFB6D0", "#FFD477", "#DCCBFF", "#6636B8"],
+      colors: ["#FF378F", "#FF83B6", "#F5DCA6", "#C91D77", "#842AA5"],
+      disableForReducedMotion: true,
     });
 
     setTimeout(() => {
@@ -178,21 +187,25 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
   };
 
   return (
-    <section className="relative min-h-[100dvh] w-full flex flex-col items-center justify-center px-3 sm:px-4 py-12 sm:py-16 overflow-hidden">
+    <section className="relative min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 sm:px-5 pt-[calc(4.4rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] overflow-hidden">
       <div className="relative z-20 max-w-lg w-full flex flex-col items-center">
         {/* Top Header */}
-        <div className="text-center mb-5">
-          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/70 border border-white/95 text-xs font-semibold text-[#6636B8] shadow-md shadow-pink-200/40 mb-2 backdrop-blur-md">
-            <Heart className="w-3.5 h-3.5 text-[#F02D78] fill-current" />
+        <div className="text-center mb-5 w-full">
+          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#32103D]/85 border border-[#A83C83] text-[11px] font-medium tracking-[0.14em] uppercase text-[#FFF0E5] shadow-[0_0_18px_rgba(255,55,143,0.2)] mb-3 backdrop-blur-md">
+            <Heart className="w-3.5 h-3.5 text-[#FF378F] fill-current" />
             <span>Interactive Game</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-[#F02D78] via-[#BA278B] to-[#6636B8] font-bold mb-1">
-            How Well Do You Know Me? 💜
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif text-[#FFF0E5] font-bold mb-1">
+            How Well Do You{" "}
+            <span className="bg-gradient-to-r from-[#FF83B6] via-[#FF378F] to-[#F5DCA6] bg-clip-text text-transparent">
+              Know Me?
+            </span>{" "}
+            💜
           </h2>
 
           {currentStep > 0 && (
-            <div className="flex items-center justify-center gap-2 text-xs text-[#7A5B9B] font-medium">
+            <div className="mt-1.5 flex items-center justify-center gap-2 text-xs text-[#F5DCA6] font-medium tracking-wide">
               <span>
                 Question {currentStep} of {totalQuestions}
               </span>
@@ -200,35 +213,36 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
           )}
         </div>
 
-        {/* Dynamic Romantic Card Container */}
-        <div className="w-full glass-panel-elevated p-5 sm:p-8 rounded-[32px] min-h-[350px] flex flex-col justify-between border border-white/95 shadow-2xl shadow-pink-200/35">
+        {/* Dynamic Unified Plum Card Container */}
+        <div className="w-full glass-panel-elevated p-5 sm:p-8 rounded-[30px] min-h-[360px] flex flex-col justify-between">
           <AnimatePresence mode="wait">
             {/* STEP 0: INTRO SCREEN */}
             {currentStep === 0 && (
               <motion.div
                 key="step-0"
-                initial={{ opacity: 0, y: 15 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
+                exit={prefersReduced ? undefined : { opacity: 0, y: -15 }}
                 transition={{ duration: 0.35 }}
                 className="flex flex-col items-center text-center py-4 my-auto"
               >
-                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#FFE5F0] to-[#F3EBFF] border border-pink-200 flex items-center justify-center text-[#F02D78] mb-4 shadow-sm">
-                  <Sparkles className="w-8 h-8 text-[#FFD477]" />
+                <div className="w-16 h-16 rounded-full bg-[#200B29] border border-[#A83C83] flex items-center justify-center text-[#F5DCA6] mb-4 shadow-[0_0_20px_rgba(255,55,143,0.28)]">
+                  <Sparkles className="w-8 h-8 text-[#F5DCA6]" />
                 </div>
-                <h3 className="text-lg sm:text-xl md:text-2xl font-serif text-[#37284F] font-bold mb-2">
+                <h3 className="text-lg sm:text-xl md:text-2xl font-serif text-[#FFF0E5] font-bold mb-2">
                   Okay Sania! Before you leave, there&apos;s one last little game for you. 😄
                 </h3>
-                <p className="text-xs sm:text-sm text-[#5D4675] leading-relaxed mb-4 max-w-sm">
+                <p className="text-xs sm:text-sm text-[#E8C6E3] leading-relaxed mb-4 max-w-sm">
                   We&apos;ve spent some time talking to each other. Now I&apos;m curious to know how you see me!
                 </p>
-                <p className="text-xs font-semibold text-[#F02D78] bg-pink-50 px-4 py-1.5 rounded-full border border-pink-200/80 shadow-2xs">
+                <p className="text-xs font-semibold text-[#F5DCA6] bg-[#200B29]/90 px-4 py-1.5 rounded-full border border-[#A83C83]">
                   Rate me honestly. No right or wrong answers!
                 </p>
 
                 <button
+                  type="button"
                   onClick={() => setCurrentStep(1)}
-                  className="mt-6 w-full max-w-xs py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-[#F02D78] via-[#BA278B] to-[#6636B8] shadow-lg shadow-pink-500/30 hover:shadow-xl transition-all duration-300 cursor-pointer active:scale-95 text-sm sm:text-base border border-white/30"
+                  className="btn-romantic-primary mt-6 h-[54px] w-full max-w-xs rounded-full font-semibold active:scale-[0.98] cursor-pointer text-sm sm:text-base"
                 >
                   Start the Rating Game ✨
                 </button>
@@ -239,27 +253,27 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
             {currentStep >= 1 && currentStep <= 7 && (
               <motion.div
                 key={`step-${currentStep}`}
-                initial={{ opacity: 0, x: 15 }}
+                initial={prefersReduced ? false : { opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -15 }}
+                exit={prefersReduced ? undefined : { opacity: 0, x: -15 }}
                 transition={{ duration: 0.25 }}
                 className="flex flex-col justify-center my-auto"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-purple-100 text-[#6636B8]">
+                  <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#200B29] border border-[#A83C83] text-[#FF83B6]">
                     Part A: Personality
                   </span>
-                  <span className="text-[11px] text-[#7A5B9B] font-medium">
+                  <span className="text-[11px] text-[#E8C6E3] font-medium">
                     Question {currentStep} / 7
                   </span>
                 </div>
 
-                <h3 className="text-lg sm:text-xl font-serif text-[#37284F] font-semibold mb-4 leading-snug">
+                <h3 className="text-lg sm:text-xl font-serif text-[#FFF0E5] font-semibold mb-4 leading-snug">
                   {currentStep}. {personalityQuestions[currentStep - 1].text}
                 </h3>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-[11px] text-[#7A5B9B] px-1 font-medium">
+                  <div className="flex items-center justify-between text-[11px] text-[#E8C6E3] px-1 font-medium">
                     <span>1 = Not much</span>
                     <span>5 = Average</span>
                     <span>10 = Absolutely</span>
@@ -273,6 +287,7 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
 
                       return (
                         <button
+                          type="button"
                           key={val}
                           onClick={() => {
                             updateAnswers({
@@ -285,8 +300,8 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
                           }}
                           className={`h-11 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center cursor-pointer ${
                             isSelected
-                              ? "bg-gradient-to-r from-[#F02D78] to-[#6636B8] text-white shadow-md scale-105"
-                              : "bg-white/90 hover:bg-pink-50 text-[#37284F] border border-pink-200/80 shadow-2xs"
+                              ? "btn-romantic-primary scale-105"
+                              : "bg-[#200B29]/85 hover:border-[#FF83B6] text-[#FFF0E5] border border-[#A83C83]/75"
                           }`}
                         >
                           {val}
@@ -295,9 +310,9 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
                     })}
                   </div>
 
-                  <div className="mt-4 p-3 rounded-2xl bg-white/80 border border-purple-100 flex items-center justify-between text-xs sm:text-sm shadow-2xs">
-                    <span className="text-[#5D4675]">Selected Score:</span>
-                    <span className="font-bold text-base text-transparent bg-clip-text bg-gradient-to-r from-[#F02D78] to-[#6636B8]">
+                  <div className="mt-4 p-3 rounded-2xl bg-[#200B29]/80 border border-[#A83C83]/60 flex items-center justify-between text-xs sm:text-sm">
+                    <span className="text-[#E8C6E3]">Selected Score:</span>
+                    <span className="font-bold text-base text-[#F5DCA6]">
                       {answers.personality[personalityQuestions[currentStep - 1].key] !== null
                         ? `${answers.personality[personalityQuestions[currentStep - 1].key]} / 10`
                         : "Tap a number above"}
@@ -311,22 +326,22 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
             {currentStep >= 8 && currentStep <= 10 && (
               <motion.div
                 key={`step-${currentStep}`}
-                initial={{ opacity: 0, x: 15 }}
+                initial={prefersReduced ? false : { opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -15 }}
+                exit={prefersReduced ? undefined : { opacity: 0, x: -15 }}
                 transition={{ duration: 0.25 }}
                 className="flex flex-col justify-center my-auto"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-[#3B82F6]">
+                  <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#200B29] border border-[#A83C83] text-[#F5DCA6]">
                     Part B: Conversation Memories
                   </span>
-                  <span className="text-[11px] text-[#7A5B9B] font-medium">
+                  <span className="text-[11px] text-[#E8C6E3] font-medium">
                     Question {currentStep - 7} / 3
                   </span>
                 </div>
 
-                <h3 className="text-base sm:text-xl font-serif text-[#37284F] font-semibold mb-4 leading-snug">
+                <h3 className="text-base sm:text-xl font-serif text-[#FFF0E5] font-semibold mb-4 leading-snug">
                   {memoryQuestions[currentStep - 8].question}
                 </h3>
 
@@ -337,6 +352,7 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
 
                     return (
                       <button
+                        type="button"
                         key={option}
                         onClick={() => {
                           updateAnswers({
@@ -349,8 +365,8 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
                         }}
                         className={`w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm font-medium transition-all duration-200 flex items-center justify-between cursor-pointer ${
                           isSelected
-                            ? "bg-gradient-to-r from-[#F02D78] to-[#6636B8] text-white shadow-md"
-                            : "bg-white/90 hover:bg-purple-50/70 text-[#37284F] border border-purple-100 shadow-2xs"
+                            ? "btn-romantic-primary"
+                            : "bg-[#200B29]/85 hover:border-[#FF83B6] text-[#FFF0E5] border border-[#A83C83]/70"
                         }`}
                       >
                         <span>{option}</span>
@@ -370,29 +386,29 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
             {currentStep >= 11 && currentStep <= 13 && (
               <motion.div
                 key={`step-${currentStep}`}
-                initial={{ opacity: 0, x: 15 }}
+                initial={prefersReduced ? false : { opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -15 }}
+                exit={prefersReduced ? undefined : { opacity: 0, x: -15 }}
                 transition={{ duration: 0.25 }}
                 className="flex flex-col justify-center my-auto"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-pink-100 text-[#F02D78]">
+                  <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#200B29] border border-[#A83C83] text-[#FF83B6]">
                     Part C: Personal Ratings
                   </span>
-                  <span className="text-[11px] text-[#7A5B9B] font-medium">
+                  <span className="text-[11px] text-[#E8C6E3] font-medium">
                     Question {currentStep - 10} / 3
                   </span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-pink-50 via-purple-50 to-amber-50 border border-pink-200 mb-4">
-                  <h3 className="text-base sm:text-lg font-serif text-[#37284F] font-semibold leading-snug">
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-[#200B29]/90 via-[#300C3D]/90 to-[#200B29]/90 border border-[#FF83B6]/45 mb-4">
+                  <h3 className="text-base sm:text-lg font-serif text-[#FFF0E5] font-semibold leading-snug">
                     {personalRatingQuestions[currentStep - 11].text}
                   </h3>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-[11px] text-[#7A5B9B] px-1 font-medium">
+                  <div className="flex items-center justify-between text-[11px] text-[#E8C6E3] px-1 font-medium">
                     <span>1 = Minimal</span>
                     <span>5 = Good</span>
                     <span>10 = The Best!</span>
@@ -405,6 +421,7 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
 
                       return (
                         <button
+                          type="button"
                           key={val}
                           onClick={() => {
                             updateAnswers({
@@ -417,8 +434,8 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
                           }}
                           className={`h-11 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center cursor-pointer ${
                             isSelected
-                              ? "bg-gradient-to-r from-[#F02D78] via-[#BA278B] to-[#6636B8] text-white shadow-md scale-105"
-                              : "bg-white/90 hover:bg-pink-50 text-[#37284F] border border-pink-200/80 shadow-2xs"
+                              ? "btn-romantic-primary scale-105"
+                              : "bg-[#200B29]/85 hover:border-[#FF83B6] text-[#FFF0E5] border border-[#A83C83]/75"
                           }`}
                         >
                           {val}
@@ -427,9 +444,9 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
                     })}
                   </div>
 
-                  <div className="mt-4 p-3 rounded-2xl bg-white/80 border border-pink-100 flex items-center justify-between text-xs sm:text-sm shadow-2xs">
-                    <span className="text-[#5D4675]">Your Rating:</span>
-                    <span className="font-bold text-base text-[#F02D78]">
+                  <div className="mt-4 p-3 rounded-2xl bg-[#200B29]/80 border border-[#A83C83]/60 flex items-center justify-between text-xs sm:text-sm">
+                    <span className="text-[#E8C6E3]">Your Rating:</span>
+                    <span className="font-bold text-base text-[#FF83B6]">
                       {answers.personalRatings[personalRatingQuestions[currentStep - 11].key] !== null
                         ? `${answers.personalRatings[personalRatingQuestions[currentStep - 11].key]} / 10`
                         : "Tap to rate"}
@@ -443,9 +460,9 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
           {/* Error Message */}
           {errorMessage && (
             <motion.p
-              initial={{ opacity: 0, y: -5 }}
+              initial={prefersReduced ? false : { opacity: 0, y: -5 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-xs text-center font-medium text-[#F02D78] bg-pink-50 py-2 px-3 rounded-xl mt-2 border border-pink-200"
+              className="text-xs text-center font-medium text-[#FFF0E5] bg-[#200B29] py-2 px-3 rounded-xl mt-3 border border-[#FF378F]"
             >
               {errorMessage}
             </motion.p>
@@ -453,10 +470,11 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
 
           {/* Navigation Controls */}
           {currentStep > 0 && (
-            <div className="flex items-center justify-between mt-6 pt-4 border-t border-purple-100">
+            <div className="flex items-center justify-between mt-6 pt-4 border-t border-[#A83C83]/45 gap-3">
               <button
+                type="button"
                 onClick={handlePrev}
-                className="inline-flex items-center gap-1 px-4 py-2 text-xs sm:text-sm font-medium text-[#5D4675] hover:text-[#37284F] rounded-full hover:bg-white/90 transition-colors cursor-pointer"
+                className="btn-romantic-secondary inline-flex items-center gap-1 px-4 py-2.5 text-xs sm:text-sm font-medium rounded-full cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Prev</span>
@@ -464,17 +482,19 @@ export default function QuizSection({ onComplete }: QuizSectionProps) {
 
               {currentStep < totalQuestions ? (
                 <button
+                  type="button"
                   onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white rounded-full bg-gradient-to-r from-[#F02D78] to-[#6636B8] shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-95"
+                  className="btn-romantic-primary inline-flex items-center gap-1.5 px-6 py-2.5 text-xs sm:text-sm font-semibold rounded-full cursor-pointer active:scale-95"
                 >
                   <span>Next Question</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-7 py-3 text-xs sm:text-sm font-semibold text-white rounded-full bg-gradient-to-r from-[#F02D78] via-[#BA278B] to-[#6636B8] shadow-lg shadow-pink-500/35 hover:shadow-xl transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-70"
+                  className="btn-romantic-primary inline-flex items-center gap-2 px-7 py-3 text-xs sm:text-sm font-semibold rounded-full cursor-pointer active:scale-95 disabled:opacity-70"
                 >
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? "Submitting..." : "Complete My Review ❤️"}</span>
